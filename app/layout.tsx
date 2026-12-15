@@ -16,8 +16,8 @@ const plexSans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Free Ebook — The Trader's Playbook",
-  description: "Join the Telegram channel to unlock your free ebook.",
+  title: "Trading Course — Telegram Exclusive Discount",
+  description: "Join the Telegram channel to get the course coupon and checkout link.",
 };
 
 const PIXEL_ID = "1395650646062398";

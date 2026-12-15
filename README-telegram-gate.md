@@ -1,14 +1,13 @@
-# Ebook via Telegram bot — fully inside Telegram, no website download step
+# Meta ad → Telegram channel → discounted course checkout
 
 ## How it works now
-1. Website has ONE button → opens your bot's chat (`t.me/YourBot?start=web`)
-2. Bot replies with a welcome message + 2 buttons: "Join Channel" and
-   "I've Joined - Get Ebook"
-3. User taps Join Channel (joins, still inside Telegram)
-4. User taps "I've Joined" → bot checks membership right then and, if
-   verified, sends the ebook file directly in the same chat
+1. Meta ad click opens the Telegram channel directly.
+2. The user joins the channel and sees the pinned message containing the
+   coupon code and course checkout link.
+3. The user applies the coupon on checkout and enrolls.
 
-No Redis, no polling, no signed download tokens, no website revisit.
+The bot webhook remains as a fallback for users who open the bot directly.
+It verifies channel membership and sends the same coupon + checkout offer.
 
 ## 1. BotFather setup
 1. Same bot token as before (`TELEGRAM_BOT_TOKEN`).
@@ -25,31 +24,41 @@ Check it any time with:
 curl https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getWebhookInfo
 ```
 
-## 3. Files
+## 3. Configure the channel pinned message
+In Telegram:
+1. Open the channel as an admin.
+2. Post a message containing the coupon code and checkout URL.
+3. Pin that message so every new member sees it immediately.
+
+Use the same values in your environment:
 ```
-app/page.tsx                        → simple bridge page, one button
-app/api/telegram-webhook/route.ts   → ALL the logic: /start message + button taps
-lib/telegram-auth.ts                → isChannelMember() check
-private-files/ebook.pdf             → your actual ebook (not in /public)
+COURSE_CHECKOUT_URL=https://your-course-site.com/checkout
+COURSE_COUPON_CODE=SKILL20
 ```
 
-## 4. Env vars (fewer than before)
+## 4. Files
+```
+app/page.tsx                        → Meta ad landing page, direct channel CTA
+app/api/telegram-webhook/route.ts   → bot fallback: /start + membership checks
+lib/telegram-auth.ts                → isChannelMember() check
+```
+
+## 5. Env vars
 ```
 TELEGRAM_BOT_TOKEN=...
 TELEGRAM_CHANNEL_ID=...
-NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=...      (no @)
 NEXT_PUBLIC_TELEGRAM_CHANNEL_LINK=...
+COURSE_CHECKOUT_URL=...
+COURSE_COUPON_CODE=SKILL20
 ```
 Set these in Vercel's dashboard too (Settings → Environment Variables),
 not just `.env.local`.
 
-## 5. Testing note
+## 6. Testing note
 Like before, the webhook needs a public HTTPS URL — test on your actual
 Vercel deployment (or a temporary ngrok tunnel registered as the webhook
 URL), not on localhost.
 
-## 6. If you still want Landing Page View tracking (Meta Pixel)
-Since the download itself now happens inside Telegram, add the Meta Pixel
-to `app/page.tsx` (the bridge page) so ad performance is still measurable —
-the pixel just won't see the actual "joined/downloaded" event, only that
-someone reached the bridge page and clicked through.
+## 7. Meta Pixel tracking
+The landing page tracks `PageView` in `app/layout.tsx` and `Lead` when the
+channel button is clicked.

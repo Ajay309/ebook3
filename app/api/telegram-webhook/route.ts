@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { redis } from "@/lib/redis";
 import { isChannelMember } from "@/lib/telegram-auth";
-import fs from "fs";
-import path from "path";
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN!;
 const CHANNEL_LINK = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_LINK!;
-const EBOOK_PATH = path.join(process.cwd(), "private-files", "ebook.pdf");
+const COURSE_CHECKOUT_URL = process.env.COURSE_CHECKOUT_URL!;
+const COURSE_COUPON_CODE = process.env.COURSE_COUPON_CODE ?? "SKILL20";
 const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 
 const KNOWN_SOURCES = ["metaig", "metafb", "metaad", "organic"];
@@ -43,18 +42,20 @@ async function answerCallback(callbackQueryId: string, text?: string, showAlert 
   );
 }
 
-async function sendEbook(chatId: number) {
-  if (!fs.existsSync(EBOOK_PATH)) {
-    console.error(`[sendEbook] ebook.pdf NOT FOUND at ${EBOOK_PATH}`);
-    return;
+async function sendCourseOffer(chatId: number) {
+  if (!COURSE_CHECKOUT_URL) {
+    throw new Error("COURSE_CHECKOUT_URL is not configured");
   }
-  const fileBuffer = fs.readFileSync(EBOOK_PATH);
-  const form = new FormData();
-  form.append("chat_id", String(chatId));
-  form.append("caption", "Thanks for joining! Here's your free ebook 🎉");
-  form.append("document", new Blob([fileBuffer]), "ebook.pdf");
 
-  return callTelegram("sendDocument", form, false);
+  return sendMessage(
+    chatId,
+    `Thanks for joining! 🎉\n\nUse coupon code ${COURSE_COUPON_CODE} at checkout to get your discount:\n${COURSE_CHECKOUT_URL}`,
+    {
+      inline_keyboard: [
+        [{ text: "Open Course Checkout", url: COURSE_CHECKOUT_URL }],
+      ],
+    }
+  );
 }
 
 async function recordSource(userId: number, rawTag: string) {
@@ -108,11 +109,11 @@ export async function POST(req: NextRequest) {
 
       await sendMessage(
         chatId,
-        "Welcome! Grab your free ebook — join our channel first, then tap the button below to get it.\n\nTip: once you join, you may also get it automatically here without even tapping — but the button always works as a backup.",
+        "Welcome! Join our Telegram channel. The pinned message has your coupon code and course checkout link.",
         {
           inline_keyboard: [
             [{ text: "📢 Join Channel", url: CHANNEL_LINK }],
-            [{ text: "✅ Download Ebook", callback_data: "verify_join" }],
+            [{ text: "🎟️ Get Course Offer", callback_data: "get_course_offer" }],
           ],
         }
       );
@@ -136,15 +137,13 @@ export async function POST(req: NextRequest) {
         const isNewJoin = await recordJoinOnce(userId, firstName, username);
 
         if (isNewJoin) {
-          await sendEbook(userId);
+          await sendCourseOffer(userId);
         }
       }
       return NextResponse.json({ ok: true });
     }
 
-    // Manual "Download Ebook" button — ALWAYS re-verifies real membership
-    // with Telegram's own API before sending anything. Clicking this with
-    // no join never produces a file.
+    // Manual course offer button — re-verifies real channel membership.
     if (update.callback_query) {
       const cb = update.callback_query;
       const chatId = cb.message.chat.id;
@@ -152,13 +151,13 @@ export async function POST(req: NextRequest) {
       const firstName = cb.from.first_name ?? "Unknown";
       const username = cb.from.username;
 
-      if (cb.data === "verify_join") {
+      if (cb.data === "get_course_offer") {
         const member = await isChannelMember(userId);
         console.log(`[webhook] isChannelMember(${userId}) =`, member);
 
         if (member) {
-          await answerCallback(cb.id, "Verified! Sending your ebook...");
-          await sendEbook(chatId);
+          await answerCallback(cb.id, "Verified! Sending your course offer...");
+          await sendCourseOffer(chatId);
           await recordJoinOnce(userId, firstName, username); // no-op if chat_member already counted them
         } else {
           await answerCallback(

@@ -1,7 +1,6 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import Image from "next/image";
 
 declare global {
   interface Window {
@@ -9,26 +8,9 @@ declare global {
   }
 }
 
-const BOT_USERNAME = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME!;
+const CHANNEL_LINK = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_LINK!;
 
-// Only letters/digits allowed — Telegram's start param rejects anything else
-function getSourceTag(searchParams: URLSearchParams): string {
-  const fbclid = searchParams.get("fbclid");
-  const utmSource = searchParams.get("utm_source");
-  const utmMedium = searchParams.get("utm_medium");
-
-  if (fbclid || utmMedium === "paid") {
-    if (utmSource === "ig") return "metaig";
-    if (utmSource === "fb") return "metafb";
-    return "metaad";
-  }
-  return "organic";
-}
-
-function EbookLandingPageInner() {
-  const searchParams = useSearchParams();
-  const sourceTag = getSourceTag(searchParams);
-
+export default function CourseLandingPage() {
   return (
     <main className="relative min-h-screen bg-[#030406] text-[#ECEEF0] font-[family-name:var(--font-body)] overflow-hidden flex items-center justify-center selection:bg-[#D4AF37] selection:text-black">
       
@@ -60,28 +42,28 @@ function EbookLandingPageInner() {
             <div className="flex items-center justify-center lg:justify-start gap-3 mb-6">
               <div className="h-[2px] w-10 bg-gradient-to-r from-[#D4AF37] to-transparent"></div>
               <span className="text-[#D4AF37] text-[0.7rem] font-bold tracking-[0.3em] uppercase">
-                Free Ebook • Volume I
+                Course Discount • Telegram Exclusive
               </span>
             </div>
 
             <h1 className="font-[family-name:var(--font-display)] text-[2.5rem] sm:text-[3.25rem] lg:text-[3.75rem] leading-[1.1] sm:leading-[1.05] font-light text-white mb-6 tracking-tight">
-              Mindset <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#FFF4D0] via-[#D4AF37] to-[#AA8529]">Master</span> Karein.<br />
+              Trading Skills <span className="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#FFF4D0] via-[#D4AF37] to-[#AA8529]">Upgrade</span> Karein.<br />
               <span className="italic text-[#8992A0]">Confident</span> Trader Banein.
             </h1>
 
             <p className="text-[#A1ABB9] text-[1rem] sm:text-[1.1rem] leading-relaxed mb-8 font-light lg:border-l-2 lg:border-[#D4AF37]/50 lg:pl-5 bg-gradient-to-r from-[#D4AF37]/5 via-[#D4AF37]/5 to-transparent lg:to-transparent py-2 backdrop-blur-sm rounded-lg lg:rounded-l-none lg:rounded-r-lg">
-              Real trading experience, discipline, aur psychology par aadharit yeh book aapko ek aam trader se <strong className="text-white font-medium">consistent market participant</strong> banne mein madad karegi.
+              Telegram channel join karein aur pinned message mein <strong className="text-white font-medium">coupon code</strong> ke saath course checkout link paayein.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-6 items-center lg:items-start justify-center lg:justify-start">
               <a
-               href={`https://t.me/${BOT_USERNAME}?start=${sourceTag}`}
+               href={CHANNEL_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => window.fbq?.("track", "Lead")}
                 className="group w-full sm:w-auto relative inline-flex items-center justify-center bg-gradient-to-r from-[#D4AF37] via-[#F9F1CC] to-[#D4AF37] text-black font-semibold text-[1.1rem] px-8 py-3.5 rounded-md transition-all hover:brightness-110 shadow-[0_0_30px_rgba(212,175,55,0.25)] border border-[#FFF4D0]/50"
               >
-                <span className="mr-3">Get Ebook on Telegram</span>
+                <span className="mr-3">Join Telegram Channel</span>
                 <svg className="w-5 h-5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
@@ -104,15 +86,17 @@ function EbookLandingPageInner() {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-white font-bold text-xs sm:text-sm leading-tight">100%</p>
-                  <p className="text-[#8992A0] text-[0.55rem] sm:text-[0.6rem] font-semibold uppercase tracking-wider">Free PDF</p>
+                  <p className="text-white font-bold text-xs sm:text-sm leading-tight">Exclusive</p>
+                  <p className="text-[#8992A0] text-[0.55rem] sm:text-[0.6rem] font-semibold uppercase tracking-wider">Course Discount</p>
                 </div>
               </div>
 
               <div className="relative bg-[#ffffff] rounded-md p-1.5 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.8)] border border-white/10">
-                <img
+                <Image
                   src="/ChatGPT Image Sep 12, 2026, 01_55_00 PM.png"
-                  alt="The Trader's Ebook Cover"
+                  alt="Trading course preview"
+                  width={1254}
+                  height={1254}
                   className="w-full h-auto object-cover rounded"
                 />
               </div>
@@ -120,7 +104,7 @@ function EbookLandingPageInner() {
 
             <div className="w-full max-w-[480px] flex items-center gap-3 mb-4 justify-center lg:justify-start">
               <span className="text-[#D4AF37] text-[0.6rem] sm:text-[0.65rem] font-bold tracking-[0.2em] uppercase text-center lg:text-left">
-                What you will get in this ebook
+                What you get after joining
               </span>
               <div className="hidden sm:block h-[1px] flex-1 bg-gradient-to-r from-[#D4AF37]/40 to-transparent"></div>
             </div>
@@ -134,7 +118,7 @@ function EbookLandingPageInner() {
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-white text-[0.85rem] font-semibold mb-0.5 leading-tight">A Trader's Journey — From Beginner to Pro</h3>
+                  <h3 className="text-white text-[0.85rem] font-semibold mb-0.5 leading-tight">Course Coupon in the Pinned Message</h3>
                 </div>
               </div>
 
@@ -145,7 +129,7 @@ function EbookLandingPageInner() {
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-white text-[0.85rem] font-semibold mb-0.5 leading-tight">Creating Your Own Trading Setup</h3>
+                  <h3 className="text-white text-[0.85rem] font-semibold mb-0.5 leading-tight">Direct Course Checkout Link</h3>
                 </div>
               </div>
 
@@ -156,7 +140,7 @@ function EbookLandingPageInner() {
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-white text-[0.85rem] font-semibold mb-0.5 leading-tight">How Much Money Can You Expect?</h3>
+                  <h3 className="text-white text-[0.85rem] font-semibold mb-0.5 leading-tight">Apply Coupon at Checkout</h3>
                 </div>
               </div>
 
@@ -167,7 +151,7 @@ function EbookLandingPageInner() {
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-white text-[0.85rem] font-semibold mb-0.5 leading-tight">Time Frame to Become Profitable</h3>
+                  <h3 className="text-white text-[0.85rem] font-semibold mb-0.5 leading-tight">Enroll with the Discount</h3>
                 </div>
               </div>
 
@@ -177,13 +161,5 @@ function EbookLandingPageInner() {
         </div>
       </div>
     </main>
-  );
-}
-
-export default function EbookLandingPage() {
-  return (
-    <Suspense fallback={null}>
-      <EbookLandingPageInner />
-    </Suspense>
   );
 }
