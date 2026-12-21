@@ -3,7 +3,7 @@ import { redis } from "@/lib/redis";
 import { isChannelMember } from "@/lib/telegram-auth";
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN!;
-const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET!;
+const WEBHOOK_SECRET = process.env.DOWNLOAD_TOKEN_SECRET!;
 const CHANNEL_LINK = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_LINK!;
 const COURSE_CHECKOUT_URL = process.env.COURSE_CHECKOUT_URL!;
 const COURSE_COUPON_CODE = process.env.COURSE_COUPON_CODE ?? "SKILL20";
