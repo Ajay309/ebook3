@@ -3,13 +3,14 @@ import { redis } from "@/lib/redis";
 import { isChannelMember } from "@/lib/telegram-auth";
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN!;
+const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET!;
 const CHANNEL_LINK = process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_LINK!;
 const COURSE_CHECKOUT_URL = process.env.COURSE_CHECKOUT_URL!;
 const COURSE_COUPON_CODE = process.env.COURSE_COUPON_CODE ?? "SKILL20";
 const TG_API = `https://api.telegram.org/bot${BOT_TOKEN}`;
 
 const KNOWN_SOURCES = ["metaig", "metafb", "metaad", "organic"];
-const SOURCE_TTL_SECONDS = 3600;
+const SOURCE_TTL_SECONDS = 86400; // 24 hours
 const JOINED_STATUSES = ["member", "administrator", "creator"];
 const LEFT_STATUSES = ["left", "kicked"];
 
@@ -63,21 +64,16 @@ async function recordSource(userId: number, rawTag: string) {
   await redis.set(`source:${userId}`, tag, { ex: SOURCE_TTL_SECONDS });
 }
 
-// Idempotent — safe to call from BOTH the automatic chat_member path and the
-// manual button path without ever double-counting the same user.
+// Idempotent and atomic: `nx: true` means only ONE caller can ever claim a user,
+// even if chat_member and the button path fire at the same time.
 async function recordJoinOnce(
   userId: number,
   firstName: string,
   username?: string
 ): Promise<boolean> {
-  const alreadyCounted = await redis.get(`counted:${userId}`);
-  if (alreadyCounted) return false;
-
   const tag = (await redis.get<string>(`source:${userId}`)) ?? "direct";
-  await redis.incr("stats:total");
-  await redis.incr(`stats:source:${tag}`);
 
-  await redis.set(
+  const claimed = await redis.set(
     `counted:${userId}`,
     JSON.stringify({
       userId,
@@ -85,14 +81,24 @@ async function recordJoinOnce(
       username: username ?? null,
       source: tag,
       joinedAt: new Date().toISOString(),
-    })
+    }),
+    { nx: true }
   );
+  if (!claimed) return false;
+
+  await redis.incr("stats:total");
+  await redis.incr(`stats:source:${tag}`);
 
   console.log(`[recordJoin] userId ${userId} | name: ${firstName} | source: ${tag}`);
   return true;
 }
 
 export async function POST(req: NextRequest) {
+  // Only Telegram (with our secret) can hit this endpoint
+  if (req.headers.get("x-telegram-bot-api-secret-token") !== WEBHOOK_SECRET) {
+    return NextResponse.json({ ok: false }, { status: 401 });
+  }
+
   try {
     const update = await req.json();
     console.log("[webhook] update received:", JSON.stringify(update));
@@ -109,7 +115,7 @@ export async function POST(req: NextRequest) {
 
       await sendMessage(
         chatId,
-        "Welcome! Join our Telegram channel. The pinned message has your coupon code and course checkout link.",
+        "Welcome! Join our Telegram channel to get your course coupon code and checkout link.",
         {
           inline_keyboard: [
             [{ text: "📢 Join Channel", url: CHANNEL_LINK }],
