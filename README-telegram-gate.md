@@ -36,6 +36,11 @@ COURSE_CHECKOUT_URL=https://your-course-site.com/checkout
 COURSE_COUPON_CODE=SKILL20
 ```
 
+The course checkout URL can include `course_id`, for example:
+`https://your-course-site.com/checkout?course_id=123`. The bot adds
+`coupon_code=SKILL20` automatically. Create and activate the same coupon code
+in the DTC Education coupon admin before using this flow.
+
 ## 4. Files
 ```
 app/page.tsx                        → Meta ad landing page, direct channel CTA

@@ -48,12 +48,15 @@ async function sendCourseOffer(chatId: number) {
     throw new Error("COURSE_CHECKOUT_URL is not configured");
   }
 
+  const checkoutUrl = new URL(COURSE_CHECKOUT_URL);
+  checkoutUrl.searchParams.set("coupon_code", COURSE_COUPON_CODE);
+
   return sendMessage(
     chatId,
-    `Thanks for joining! 🎉\n\nUse coupon code ${COURSE_COUPON_CODE} at checkout to get your discount:\n${COURSE_CHECKOUT_URL}`,
+    `Thanks for joining! 🎉\n\nUse coupon code ${COURSE_COUPON_CODE} at checkout to get your discount:\n${checkoutUrl.toString()}`,
     {
       inline_keyboard: [
-        [{ text: "Open Course Checkout", url: COURSE_CHECKOUT_URL }],
+        [{ text: "Open Course Checkout", url: checkoutUrl.toString() }],
       ],
     }
   );
